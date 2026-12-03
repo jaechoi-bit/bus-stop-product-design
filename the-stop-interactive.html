@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head><script src="/.well-known/figma/preview.js" blocking="render"></script>
+  <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+  <script type="module" src="/@vite/client"></script>
+
+  <script>window["__FIGMA_HTML_SERVED_AT__"] = 1796315720680</script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Stop — Interactive Projection and Screens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --purple: #4e2a84;
+      --ink: #35283f;
+      --muted: #716477;
+      --line: rgba(255,255,255,.82);
+      --glass: rgba(255,255,255,.64);
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, #fff6d8 0, transparent 28%),
+        radial-gradient(circle at 88% 18%, #e5d8f5 0, transparent 34%),
+        linear-gradient(#faf7fc, #eee8f5);
+    }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(78,42,132,.35);
+      outline-offset: 2px;
+    }
+    .serif { font-family: "Libre Caslon Display", Georgia, serif; }
+    .hidden { display: none !important; }
+    .app-header {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      min-height: 76px; padding: 12px clamp(18px,4vw,48px);
+      border-bottom: 1px solid white; background: rgba(255,255,255,.72);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 800; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+      background: var(--purple); color: white; font-family: "Libre Caslon Display", serif;
+    }
+    .view-tabs { display: flex; gap: 5px; padding: 5px; border-radius: 14px; background: #e8def2; }
+    .view-tab {
+      min-height: 42px; padding: 0 16px; border: 0; border-radius: 10px;
+      background: transparent; font-size: 13px; font-weight: 600;
+    }
+    .view-tab.active { background: white; color: var(--purple); box-shadow: 0 2px 9px #4e2a841c; }
+    .shell { width: min(1540px, 100%); margin: auto; padding: 34px clamp(16px,3vw,40px) 60px; }
+    .eyebrow { margin: 0 0 10px; color: #805ca1; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    h1 { margin: 0; font: 400 clamp(42px,6vw,72px)/1.02 "Libre Caslon Display", Georgia, serif; letter-spacing: -1.5px; }
+    .intro { max-width: 700px; margin: 15px 0 28px; color: var(--muted); font-size: 15px; line-height: 1.65; }
+    .projection-layout { display: grid; grid-template-columns: minmax(0,1fr) 310px; gap: 22px; align-items: start; }
+    .panel { overflow: hidden; border: 1px solid white; border-radius: 28px; background: rgba(255,255,255,.48); box-shadow: 0 30px 90px #6c568329; }
+    .panel-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 17px 21px; border-bottom: 1px solid #ded4e7; background: rgba(255,255,255,.55);
+    }
+    .panel-bar p { margin: 0; }
+    .panel-label { color: #805ca1; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+    .panel-sub { margin-top: 4px !important; color: #685d70; font-size: 13px; }
+    .arrival { color: #3f9d55; font-size: 26px; font-weight: 800; }
+    .stage {
+      position: relative; height: min(720px,70vh); min-height: 520px; overflow: hidden;
+      cursor: crosshair; touch-action: none;
+      background: radial-gradient(ellipse at 50% 85%,#463452 0,#281e32 42%,#17121d 100%);
+    }
+    .beam {
+      position: absolute; inset: auto 8% 5%; height: 62%;
+      clip-path: polygon(18% 0,82% 0,100% 100%,0 100%);
+      background: linear-gradient(180deg,#ffffff08,#d6b9ef18 55%,#d8c2ee33);
+    }
+    .pool {
+      position: absolute; left: 7%; right: 7%; bottom: 4%; height: 48%; border-radius: 50%;
+      border: 1px solid #ffffff33;
+      background: radial-gradient(ellipse,#e6d8f52e 0,#8d62b729 50%,transparent 72%);
+      box-shadow: inset 0 0 80px #ffffff20,0 0 70px #a77ed733;
+    }
+    .ambient { position: absolute; left: 10%; right: 10%; bottom: 10%; height: 34%; overflow: hidden; border-radius: 50%; opacity: .65; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(1px); animation: drift 4.5s ease-in-out infinite alternate; }
+    .tracker { position: absolute; left: 50%; top: 66%; transform: translate(-50%,-50%); transition: left .1s,top .1s; }
+    .flow { position: relative; width: 210px; height: 210px; }
+    .flow .blob { border: 1px solid #ffffffaa; }
+    .constellation { width: 250px; overflow: visible; filter: drop-shadow(0 0 10px #8bc8ff); }
+    .constellation circle { animation: pulse 2.2s ease-in-out infinite; transform-origin: center; }
+    .ripples { position: relative; width: 260px; height: 220px; }
+    .ripple {
+      position: absolute; left: 50%; top: 50%; border: 2px solid #f0a4dccc;
+      border-radius: 50%; animation: ripple 2.6s ease-out infinite;
+    }
+    .ripple-dot {
+      position: absolute; left: 50%; top: 50%; width: 20px; height: 20px;
+      transform: translate(-50%,-50%); border-radius: 50%; background: #ffd4f2; box-shadow: 0 0 24px #ef9ed8;
+    }
+    .wayfinding { display: flex; align-items: center; gap: 8px; transform: rotate(-8deg); color: #84e59a; filter: drop-shadow(0 0 12px #72d58a); }
+    .wayfinding b { font-size: 58px; font-weight: 300; }
+    .wayfinding span { white-space: nowrap; padding: 13px 20px; border: 1px solid #98efaa99; border-radius: 999px; background: #14331ccc; font-size: 13px; letter-spacing: 1.5px; }
+    .stage-hint {
+      position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+      padding: 10px 17px; border: 1px solid #ffffffbb; border-radius: 999px;
+      background: #ffffffc4; color: #5d4a6c; font-size: 12px; font-weight: 600; backdrop-filter: blur(14px);
+    }
+    .mode-panel { padding: 20px; border: 1px solid white; border-radius: 28px; background: rgba(255,255,255,.62); }
+    .mode-list { display: grid; gap: 8px; margin-top: 15px; }
+    .mode-btn {
+      display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 10px;
+      border: 1px solid transparent; border-radius: 17px; background: transparent; text-align: left;
+    }
+    .mode-btn:hover { background: rgba(255,255,255,.75); }
+    .mode-btn.active { border-color: #c8b4df; background: #eee5f7; }
+    .swatch { width: 42px; height: 42px; flex: 0 0 auto; border: 1px solid white; border-radius: 13px; }
+    .mode-btn strong, .mode-btn small { display: block; }
+    .mode-btn small { margin-top: 4px; color: #776b7d; }
+    .screen-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }
+    .screen-pills { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; border-radius: 13px; background: #e8def2; }
+    .screen-pill { min-height: 42px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; }
+    .screen-pill.active { background: white; color: var(--purple); box-shadow: 0 2px 9px #4e2a841c; }
+    .screen-frame { max-width: 650px; margin: auto; overflow: hidden; border: 1px solid white; border-radius: 25px; box-shadow: 0 24px 70px #4e2a8429; }
+    .kiosk {
+      height: 1110px; overflow: hidden; color: #342444;
+      background: radial-gradient(ellipse at 0 10%,#e4d4f7 0,transparent 55%),radial-gradient(ellipse at 100% 70%,#d9d8f6 0,transparent 55%),linear-gradient(#f8f5fc,#eee8f7);
+    }
+    .bus-banner { width: 100%; padding: 15px 20px 18px; border: 0; background: var(--purple); color: white; text-align: left; }
+    .bus-top, .bus-main { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+    .bus-top { margin-bottom: 10px; font-size: 11px; letter-spacing: 1.3px; }
+    .route { font-size: 12px; color: #eee3ff; }
+    .destination { margin-top: 3px; font-size: 20px; font-weight: 600; }
+    .minutes { font-size: 34px; font-weight: 800; }
+    .minutes small { font-size: 13px; font-weight: 400; }
+    .progress { height: 8px; margin-top: 13px; border-radius: 999px; background: #8061a8; }
+    .progress::before { content: ""; display: block; width: 80%; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#83d493,#45b965); box-shadow: 0 0 10px #69cb7f88; }
+    .kiosk-body { height: calc(100% - 151px); padding: 17px 20px 22px; overflow: hidden; }
+    .art-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .art-title-row h2, .card h2 { margin: 0; font: 400 28px "Libre Caslon Display",serif; }
+    .counter { padding: 6px 11px; border: 1px solid white; border-radius: 999px; background: #ffffffb8; color: #604d76; font-size: 11px; }
+    .artwork { position: relative; height: 260px; overflow: hidden; border: 1px solid white; border-radius: 18px; background: #b6a3d2; }
+    .artwork svg { width: 100%; height: 100%; }
+    .art-nav { position: absolute; inset: 50% 12px auto; display: flex; justify-content: space-between; transform: translateY(-50%); }
+    .round-btn { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid white; border-radius: 50%; background: #ffffffcf; font-size: 20px; }
+    .art-caption, .card, .news-card {
+      border: 1px solid var(--line); background: var(--glass); box-shadow: 0 8px 28px #4e2a8409,inset 0 1px white; backdrop-filter: blur(18px);
+    }
+    .art-caption { margin-top: 10px; padding: 11px 13px; border-radius: 15px; }
+    .art-caption strong { display: block; font: 400 20px "Libre Caslon Display",serif; }
+    .art-caption small { color: #62546f; }
+    .dashboard { display: grid; grid-template-columns: 1.12fr .88fr; gap: 14px; margin-top: 14px; }
+    .card { min-width: 0; padding: 15px; border-radius: 18px; }
+    .game-preview { width: 100%; margin-top: 13px; padding: 14px; border: 1px solid white; border-radius: 13px; background: #ffffff94; text-align: left; }
+    .game-preview b { display: block; margin: 7px 0 12px; font: 400 23px "Libre Caslon Display",serif; }
+    .tiles { display: grid; grid-template-columns: repeat(5,1fr); gap: 5px; width: min(100%,220px); margin: 12px auto; }
+    .tile { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid #cdb6e5; border-radius: 4px; background: #fafbf5; font-size: 19px; font-weight: 700; }
+    .tile.correct { border-color: #52713d; background: #52713d; color: white; }
+    .tile.present { border-color: #b69a46; background: #b69a46; color: #20291d; }
+    .tile.absent { border-color: #626b5a; background: #626b5a; color: white; }
+    .keyboard { display: grid; gap: 4px; margin-top: 9px; }
+    .key-row { display: flex; justify-content: center; gap: 3px; }
+    .key { flex: 1; min-width: 0; height: 34px; padding: 0 3px; border: 1px solid white; border-radius: 5px; background: #e2d6f0; font-size: 9px; font-weight: 700; }
+    .key.wide { flex: 1.6; }
+    .game-message { min-height: 20px; margin: 8px 0; color: #58654b; font-size: 11px; text-align: center; }
+    .quiz-options { display: grid; gap: 8px; margin-top: 13px; }
+    .quiz-option { min-height: 48px; padding: 10px; border: 1px solid #d5c5e6; border-radius: 11px; background: #ffffffb3; text-align: left; font-size: 12px; }
+    .quiz-option.correct { border-color: var(--purple); background: #e0d0f3; }
+    .leader-list { max-height: 245px; overflow: auto; margin-top: 10px; }
+    .leader { display: flex; align-items: center; gap: 8px; min-height: 50px; border-bottom: 1px solid #ded4e9; font-size: 12px; }
+    .rank { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #e9dff4; }
+    .leader span:nth-child(2) { flex: 1; }
+    .news-card { grid-column: 1/-1; display: flex; justify-content: space-between; align-items: end; gap: 14px; padding: 14px; border-radius: 16px; text-align: left; }
+    .news-card small { color: #72568e; font-weight: 700; letter-spacing: 1px; }
+    .news-card strong { display: block; margin-top: 6px; font: 400 20px "Libre Caslon Display",serif; }
+    .action { min-height: 42px; padding: 0 14px; border: 0; border-radius: 11px; background: var(--purple); color: white; font-weight: 600; }
+    .back { margin-bottom: 13px; border: 1px solid white; background: #ffffffbf; color: var(--purple); }
+    .detail h2 { margin: 4px 0 10px; font: 400 38px "Libre Caslon Display",serif; }
+    .detail p { color: #62546f; line-height: 1.6; }
+    .arrival-card, .article { margin-top: 13px; padding: 17px; border: 1px solid white; border-radius: 16px; background: #ffffffa8; }
+    .arrival-card { display: flex; align-items: center; gap: 14px; }
+    .arrival-card div { flex: 1; }
+    .arrival-card h3, .article h3 { margin: 0; }
+    @keyframes drift { to { transform: translate(18px,-12px) rotate(18deg) scale(1.08); opacity: .72; } }
+    @keyframes pulse { 50% { opacity: .45; transform: scale(1.55); } }
+    @keyframes ripple {
+      from { width: 18px; height: 18px; transform: translate(-50%,-50%); opacity: .9; }
+      to { width: 240px; height: 140px; transform: translate(-50%,-50%); opacity: 0; }
+    }
+    @media (max-width: 920px) {
+      .projection-layout { grid-template-columns: 1fr; }
+      .mode-list { grid-template-columns: repeat(2,1fr); }
+      .stage { height: 620px; }
+    }
+    @media (max-width: 620px) {
+      .app-header { align-items: flex-start; flex-direction: column; }
+      .view-tabs { width: 100%; }
+      .view-tab { flex: 1; }
+      .screen-head { align-items: flex-start; flex-direction: column; }
+      .dashboard { grid-template-columns: 1fr; }
+      .news-card { grid-column: auto; }
+      .kiosk { height: auto; min-height: 1110px; }
+      .mode-list { grid-template-columns: 1fr; }
+      .stage { min-height: 500px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+  <meta name="description" content="An interactive bus stop display where students play a daily word puzzle, track leaderboard rankings, and enjoy rotating student artwork.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.png">
+  <meta property="og:title" content="Figma Make App">
+  <meta property="og:description" content="An interactive bus stop display where students play a daily word puzzle, track leaderboard rankings, and enjoy rotating student artwork.">
+  <script type="module" src="/standalone-interactive.html?html-proxy&index=0.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark">N</span>the stop</div>
+    <nav class="view-tabs" aria-label="Choose experience">
+      <button class="view-tab active" data-view="projection">Light projection</button>
+      <button class="view-tab" data-view="screens">Screen UI</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="projection-view" class="shell">
+      <p class="eyebrow">Light that notices you</p>
+      <h1>The ground becomes the interface.</h1>
+      <p class="intro">Move your pointer across the projection area and switch between responsive color, connections, ripples, and boarding cues.</p>
+      <div class="projection-layout">
+        <div class="panel">
+          <div class="panel-bar">
+            <div><p class="panel-label">LIVE PROJECTION</p><p class="panel-sub">Interactive waiting zone</p></div>
+            <div><span class="panel-sub">Next bus&nbsp;&nbsp;</span><span class="arrival">3 min</span></div>
+          </div>
+          <div id="stage" class="stage" aria-label="Interactive projected waiting zone">
+            <div class="beam"></div><div class="pool"></div>
+            <div id="ambient" class="ambient"></div>
+            <div id="tracker" class="tracker"></div>
+            <div id="stage-hint" class="stage-hint">Move across the waiting zone</div>
+          </div>
+        </div>
+        <aside class="mode-panel">
+          <p class="eyebrow">Projection mode</p>
+          <div id="mode-list" class="mode-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="screens-view" class="shell hidden">
+      <div class="screen-head">
+        <div><p class="eyebrow">Interactive screen UI</p><h1>Creativity while you wait.</h1></div>
+        <div id="screen-pills" class="screen-pills" aria-label="Select a screen"></div>
+      </div>
+      <div class="screen-frame"><div id="kiosk" class="kiosk"></div></div>
+    </section>
+  </main>
+
+  <script>
+    const colors = ["#f28fba","#f5c95f","#6fd1bf","#7eb7f2","#b995e5"];
+    const modes = [
+      ["Flow","Color follows movement","#f28fba"],
+      ["Constellations","Connect people with light","#75bdf2"],
+      ["Ripples","Every step makes a wave","#f3a9d7"],
+      ["Wayfinding","Guide riders to the bus","#72d58a"]
+    ];
+    let mode = "Flow", screen = 1, art = 0, kioskView = "home", game = "", guess = "", guesses = [], quiz = 0, answered = false;
+    const artData = [
+      ["Room to grow","Sophie Chen · Art Theory & Practice · ’27","#b6a3d2","#f2b68a"],
+      ["A little perspective","Oliver James · Art Theory & Practice · ’28","#bfc8e1","#eee9d9"],
+      ["Under the same sun","Maya Patel · Art Theory & Practice · ’26","#e4bd62","#f2b68a"]
+    ];
+    const leaders = [["Olivia R.",980],["James K.",950],["Amelia S.",920],["Ethan L.",880],["Maya P.",860]];
+    const buses = [["201","City Centre","University Avenue",3],["405","Central Station","Park Street",8],["201","City Centre","University Avenue",15]];
+    const quizData = [
+      ["What is Northwestern’s mascot?",["Willie the Wildcat","Benny the Bull","Bucky Badger"],0],
+      ["Which lake borders the Evanston campus?",["Lake Superior","Lake Michigan","Lake Erie"],1],
+      ["In which year was Northwestern founded?",["1921","1890","1851"],2]
+    ];
+
+    document.querySelectorAll(".view-tab").forEach(button => button.addEventListener("click", () => {
+      document.querySelectorAll(".view-tab").forEach(b => b.classList.toggle("active", b === button));
+      document.getElementById("projection-view").classList.toggle("hidden", button.dataset.view !== "projection");
+      document.getElementById("screens-view").classList.toggle("hidden", button.dataset.view !== "screens");
+    }));
+
+    const ambient = document.getElementById("ambient");
+    colors.forEach((color,i) => {
+      const dot = document.createElement("span");
+      dot.className = "blob";
+      Object.assign(dot.style,{background:color,width:(34+i*9)+"px",height:(20+i*5)+"px",left:(8+i*20)+"%",top:(18+(i%2)*42)+"%",animationDelay:(i*-.7)+"s",boxShadow:"0 0 24px "+color});
+      ambient.appendChild(dot);
+    });
+
+    function renderModeButtons() {
+      document.getElementById("mode-list").innerHTML = modes.map(([name,desc,color]) =>
+        `<button class="mode-btn ${mode===name?"active":""}" data-mode="${name}" aria-pressed="${mode===name}">
+          <span class="swatch" style="background:radial-gradient(circle,${color},${color}33)"></span>
+          <span><strong>${name}</strong><small>${desc}</small></span>
+        </button>`).join("");
+      document.querySelectorAll(".mode-btn").forEach(b => b.onclick = () => { mode=b.dataset.mode; renderModeButtons(); renderTracker(); });
+    }
+    function renderTracker() {
+      const tracker = document.getElementById("tracker");
+      if (mode === "Flow") {
+        tracker.innerHTML = `<div class="flow">${colors.map((c,i)=>`<span class="blob" style="background:${c}cc;box-shadow:0 0 30px ${c};width:${48+i*13}px;height:${28+i*7}px;left:${45+(i*27)%125}px;top:${35+(i*43)%120}px;animation-delay:${i*-.45}s"></span>`).join("")}</div>`;
+      } else if (mode === "Constellations") {
+        tracker.innerHTML = `<svg class="constellation" viewBox="0 0 240 220"><path d="M20 150 64 72l58 42 46-82 52 122-86 32Z" fill="none" stroke="#8bc8ff" stroke-width="2" stroke-dasharray="5 7"/>${[[20,150],[64,72],[122,114],[168,32],[220,154],[134,186]].map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i%2?7:5}" fill="#d9f1ff"/>`).join("")}</svg>`;
+      } else if (mode === "Ripples") {
+        tracker.innerHTML = `<div class="ripples">${[0,1,2,3].map(i=>`<span class="ripple" style="animation-delay:${i*-.65}s"></span>`).join("")}<span class="ripple-dot"></span></div>`;
+      } else {
+        tracker.innerHTML = `<div class="wayfinding"><b>›</b><b>›</b><b>›</b><span>BUS 201 · 3 MIN</span></div>`;
+      }
+    }
+    const stage = document.getElementById("stage"), tracker = document.getElementById("tracker"), hint = document.getElementById("stage-hint");
+    stage.addEventListener("pointermove", event => {
+      const r = stage.getBoundingClientRect();
+      const x = Math.max(14,Math.min(86,(event.clientX-r.left)/r.width*100));
+      const y = Math.max(30,Math.min(88,(event.clientY-r.top)/r.height*100));
+      tracker.style.left=x+"%"; tracker.style.top=y+"%"; hint.textContent="The light is following you";
+    });
+    stage.addEventListener("pointerleave",()=>hint.textContent="Move across the waiting zone");
+    renderModeButtons(); renderTracker();
+
+    function artworkSvg() {
+      const a=artData[art];
+      return `<svg viewBox="0 0 720 350" preserveAspectRatio="xMidYMid slice"><rect width="720" height="350" fill="${a[2]}"/><circle cx="565" cy="55" r="134" fill="${a[3]}"/><path d="M0 300Q190 200 360 300T720 290v60H0" fill="#dac9a3"/><path d="M365 282V45M365 123c-90 6-137-42-125-87 77 3 125 38 125 87M365 190c90 4 144-44 131-92-80 3-131 41-131 92M365 245c-90 4-144-44-131-92 80 3 131 41 131 92M365 91c68-3 97-40 90-82-66 6-90 39-90 82" fill="#493359" stroke="#493359" stroke-width="7"/><path d="M310 265h110l-18 81h-74z" fill="#f4efdc"/><path d="M303 265h124v17H303z" fill="#eee6c9"/></svg>`;
+    }
+    function artSection() {
+      return `<section><div class="art-title-row"><h2>Student spotlight</h2><span class="counter">${art+1} / 3</span></div>
+        <div class="artwork">${artworkSvg()}<div class="art-nav"><button class="round-btn" data-art="-1" aria-label="Previous artwork">‹</button><button class="round-btn" data-art="1" aria-label="Next artwork">›</button></div></div>
+        <div class="art-caption"><strong>${artData[art][0]}</strong><small>${artData[art][1]}</small></div></section>`;
+    }
+    function leaderSection() {
+      return `<div class="card"><h2>Leaderboard</h2><div class="leader-list">${leaders.map((l,i)=>`<div class="leader"><span class="rank">${i+1}</span><span>${l[0]}</span><b>${l[1]}</b></div>`).join("")}</div></div>`;
+    }
+    function cells() {
+      const all=[...guesses,guess];
+      return Array.from({length:30},(_,i)=>{
+        const row=Math.floor(i/5),col=i%5,word=all[row]||"",letter=word[col]||"";
+        let state="";
+        if(row<guesses.length) state=letter==="PLANT"[col]?"correct":"PLANT".includes(letter)?"present":"absent";
+        return `<span class="tile ${state}">${letter}</span>`;
+      }).join("");
+    }
+    function keyboard() {
+      return `<div class="keyboard">${["QWERTYUIOP","ASDFGHJKL","ENTER|Z|X|C|V|B|N|M|⌫"].map((row,i)=>`<div class="key-row">${(i===2?row.split("|"):row.split("")).map(k=>`<button class="key ${k.length>1?"wide":""}" data-key="${k}">${k}</button>`).join("")}</div>`).join("")}</div>`;
+    }
+    function gameCard() {
+      if(game==="word") return `<div class="card"><h2>Word on the street.</h2><div class="tiles">${cells()}</div><p class="game-message">${guesses.includes("PLANT")?"You got it!":guesses.length>=6?"The word was PLANT.":"Hint: something that grows."}</p>${guesses.includes("PLANT")||guesses.length>=6?"":keyboard()}<button class="action" data-game="">Choose another game</button></div>`;
+      if(game==="quiz") {
+        const q=quizData[quiz];
+        return `<div class="card"><p class="eyebrow">Wildcat quick quiz · ${quiz+1}/3</p><h2>${q[0]}</h2><div class="quiz-options">${q[1].map((o,i)=>`<button class="quiz-option ${answered&&i===q[2]?"correct":""}" data-answer="${i}" ${answered?"disabled":""}>${o}${answered&&i===q[2]?" · Correct answer":""}</button>`).join("")}</div>${answered?`<button class="action" id="next-question">${quiz<2?"Next question":"Play again"}</button>`:""}</div>`;
+      }
+      return `<div class="card"><h2>Games!</h2><button class="game-preview" data-game="word"><small class="eyebrow">Today’s word game</small><b>Word on the street.</b><span>Tap to play →</span></button><button class="game-preview" data-game="quiz"><b>Wildcat quick quiz</b><span>3 questions →</span></button></div>`;
+    }
+    function homeView() {
+      return `${artSection()}<div class="dashboard">${gameCard()}${leaderSection()}<button class="news-card" data-nav="news"><span><small>THE DAILY NORTHWESTERN · SAMPLE</small><strong>Student voices shape what’s next on campus</strong></span><span class="action">Read news</span></button></div>`;
+    }
+    function detailView() {
+      if(kioskView==="arrivals") return `<button class="action back" data-nav="home">← Back</button><div class="detail"><p class="eyebrow">North entrance · Stop 04</p><h2>Your next adventure.</h2>${buses.map(b=>`<div class="arrival-card"><b>${b[0]}</b><div><h3>${b[1]}</h3><small>via ${b[2]}</small></div><strong>${b[3]} min</strong></div>`).join("")}</div>`;
+      return `<button class="action back" data-nav="home">← Back</button><div class="detail"><p class="eyebrow">Your campus. Your conversation.</p><h2>The Daily Northwestern</h2><p>Sample section cards for the interactive screen concept.</p>${[["Campus","The stories shaping campus life"],["Arts & Culture","A little culture between classes"],["Sports","Keep up with the Wildcats"]].map(n=>`<article class="article"><p class="eyebrow">${n[0]}</p><h3 class="serif">${n[1]}</h3><p>Discover student voices, university updates, and stories from across Northwestern.</p></article>`).join("")}</div>`;
+    }
+    function renderScreenPills() {
+      document.getElementById("screen-pills").innerHTML=[1,2,3,4].map(n=>`<button class="screen-pill ${screen===n?"active":""}" data-screen="${n}">Screen ${String(n).padStart(2,"0")}</button>`).join("");
+      document.querySelectorAll(".screen-pill").forEach(b=>b.onclick=()=>{screen=+b.dataset.screen;art=(screen-1)%3;kioskView="home";game="";renderScreenPills();renderKiosk();});
+    }
+    function renderKiosk() {
+      document.getElementById("kiosk").innerHTML=`<button class="bus-banner" data-nav="arrivals"><div class="bus-top"><b>THE STOP ${String(screen).padStart(2,"0")}</b><span>DEMO</span></div><div class="bus-main"><div><span class="route">NEXT BUS · ROUTE 201</span><div class="destination">City Centre</div></div><div class="minutes">3<small> min</small></div></div><div class="progress"></div></button><div class="kiosk-body">${kioskView==="home"?homeView():detailView()}</div>`;
+      document.querySelectorAll("[data-art]").forEach(b=>b.onclick=()=>{art=(art+ +b.dataset.art+3)%3;renderKiosk();});
+      document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{kioskView=b.dataset.nav;renderKiosk();});
+      document.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>{game=b.dataset.game;guess="";guesses=[];renderKiosk();});
+      document.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>pressKey(b.dataset.key));
+      document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>{answered=true;renderKiosk();});
+      const next=document.getElementById("next-question");
+      if(next) next.onclick=()=>{quiz=quiz<2?quiz+1:0;answered=false;renderKiosk();};
+    }
+    function pressKey(key) {
+      if(key==="⌫") guess=guess.slice(0,-1);
+      else if(key==="ENTER") { if(guess.length===5){guesses.push(guess);guess="";} }
+      else if(guess.length<5) guess+=key;
+      renderKiosk();
+    }
+    renderScreenPills(); renderKiosk();
+  </script>
+</body>
+</html>
